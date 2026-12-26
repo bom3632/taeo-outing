@@ -130,7 +130,8 @@ button:active{transform:scale(.96)}
   box-shadow:0 4px 12px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.7)}
 .sticker.alert{background:linear-gradient(180deg,#f04438,#d92d20); color:#fff;
   box-shadow:0 4px 14px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.35)}
-.sticker.self{background:rgba(255,255,255,.9); color:#8a5a00; box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.sticker.stale-note{background:rgba(255,255,255,.85);color:#5b4a00;font-size:12px;font-weight:700;padding:3px 9px}
+  .sticker.self{background:rgba(255,255,255,.9); color:#8a5a00; box-shadow:0 3px 10px rgba(0,0,0,.2)}
 .reason{font-size:15px; font-weight:600; margin:2px 0 14px}
 /* KPI tiles */
 .tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
@@ -188,7 +189,8 @@ h3::before{content:""; width:4px; height:16px; border-radius:2px;
 .chip.precip svg{width:15px;height:15px}
 .chip.precip.snow{background:rgba(186,230,253,.92);color:#075985;border-color:rgba(255,255,255,.6)}
 .chip.precip.rain{background:rgba(191,219,254,.92);color:#1e40af;border-color:rgba(255,255,255,.6)}
-.chip.precip.mix{background:rgba(221,214,254,.92);color:#5b21b6;border-color:rgba(255,255,255,.6)}
+.chip.uv-high{background:rgba(254,215,170,.95);color:#9a3412;border-color:rgba(255,255,255,.6)}
+  .chip.precip.mix{background:rgba(221,214,254,.92);color:#5b21b6;border-color:rgba(255,255,255,.6)}
 @media (max-width:400px){ .hour .meta{display:none} .verdict h2{font-size:30px} .tile .v{font-size:16px} .hour .temp{width:82px} }
 /* guide rows */
 .guide-row{display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--border)}
@@ -362,7 +364,7 @@ h3::before{content:""; width:4px; height:16px; border-radius:2px;
     </section>
   </div>
 
-  <p class="src">날씨·미세먼지: Open-Meteo · 특보: 기상청(고양시 기준, 주기 갱신 파일)<br>
+  <p class="src">날씨·미세먼지·자외선: Open-Meteo · 특보·적설: 기상청(고양시 기준, 주기 갱신 파일)<br>
   판정은 참고용이에요. 아이 컨디션을 먼저 봐주세요.</p>
 </div>
 
@@ -404,6 +406,7 @@ let th = Object.assign({}, DEFAULT_TH, store.get("th", {}));
 let dayOffset = 0, mode = store.get("mode", "car");
 let data = null;        // {fetchedAt, hours:[{time,temp,apparent,precipProb,precipMm,wind,code,pm25,pm10}]}
 let warnings = null;    // {fetchedAt, issuedAt, warnings:[{type,level}]}
+let kma = null;         // 기상청 동네예보(고양시 삼송동) 강수·적설, kma.json
 
 function kstNow() { // 기기 시간대와 무관하게 한국 시간 기준
   const n = new Date();
@@ -432,7 +435,7 @@ async function fetchData() {
   const q = "latitude=" + loc.lat + "&longitude=" + loc.lon + "&timezone=Asia%2FSeoul&forecast_days=3";
   const [fc, aq] = await Promise.all([
     fetch("https://api.open-meteo.com/v1/forecast?" + q +
-      "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,rain,snowfall,wind_speed_10m,weather_code&wind_speed_unit=ms")
+      "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,rain,snowfall,wind_speed_10m,weather_code,uv_index&daily=sunrise,sunset,uv_index_max&wind_speed_unit=ms")
       .then(r => { if (!r.ok) throw new Error("forecast " + r.status); return r.json(); }),
     fetch("https://air-quality-api.open-meteo.com/v1/air-quality?" + q + "&hourly=pm2_5,pm10")
       .then(r => { if (!r.ok) throw new Error("air " + r.status); return r.json(); })
@@ -447,10 +450,15 @@ async function fetchData() {
     time: t, temp: h.temperature_2m[i], apparent: h.apparent_temperature[i],
     precipProb: h.precipitation_probability[i], precipMm: h.precipitation[i],
     rainMm: h.rain ? h.rain[i] : null, snowCm: h.snowfall ? h.snowfall[i] : null,
-    wind: h.wind_speed_10m[i], code: h.weather_code[i],
+    wind: h.wind_speed_10m[i], code: h.weather_code[i], uv: h.uv_index ? h.uv_index[i] : null,
     pm25: air[t] ? air[t].pm25 : null, pm10: air[t] ? air[t].pm10 : null
   }));
-  return { fetchedAt: new Date().toISOString(), locName: loc.name, hours };
+  const daily = {};
+  if (fc.daily && fc.daily.time) fc.daily.time.forEach((d, i) => {
+    daily[d] = { sunrise: fc.daily.sunrise[i], sunset: fc.daily.sunset[i],
+      uvMax: fc.daily.uv_index_max ? fc.daily.uv_index_max[i] : null };
+  });
+  return { fetchedAt: new Date().toISOString(), locName: loc.name, hours, daily };
 }
 async function fetchWarnings() {
   try {
@@ -459,9 +467,16 @@ async function fetchWarnings() {
     return await r.json();
   } catch (e) { return null; }
 }
+async function fetchKma() {
+  try {
+    const r = await fetch("kma.json", { cache: "no-store" });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
 async function load(force) {
   const cached = store.get("cache", null);
-  if (!force && cached && cached.locName === loc.name && cached.hours && cached.hours[0] && cached.hours[0].snowCm !== undefined &&
+  if (!force && cached && cached.locName === loc.name && cached.hours && cached.hours[0] && cached.hours[0].snowCm !== undefined && cached.daily && cached.hours[0].uv !== undefined &&
       Date.now() - new Date(cached.fetchedAt).getTime() < 30 * 60 * 1000) {
     data = cached;
   } else {
@@ -481,6 +496,7 @@ async function load(force) {
     }
   }
   warnings = await fetchWarnings();
+  kma = await fetchKma();
   $("skeleton").classList.add("hidden");
   if (data) { $("main").classList.remove("hidden"); render(); }
 }
@@ -583,7 +599,50 @@ function wxIcon(kind) {
   return "<svg viewBox='0 0 24 24' aria-hidden='true'>" + body + "</svg>";
 }
 function isPrecipKind(k) { return ["drizzle","rain","snow","mix","thunder"].includes(k); }
+function inGoyang() {
+  // 기상청 데이터는 고양시 삼송동 기준이라 고양시 권역에서만 쓴다.
+  // 이름에 고양시가 있으면 권역, 서울·파주 등 다른 시 이름이면 제외,
+  // 그 외(GPS 등)는 고양시 대략 경계(lat 37.55~37.71, lon 126.72~127.00)로 판단.
+  if (/고양/.test(loc.name)) return true;
+  if (/서울|파주|인천|김포|양주|의정부|은평|마포/.test(loc.name)) return false;
+  return loc.lat >= 37.55 && loc.lat <= 37.71 && loc.lon >= 126.72 && loc.lon <= 127.00;
+}
+function kmaPrecipSummary() {
+  if (!kma || !kma.fetchedAt || !kma.days || !inGoyang()) return null;
+  if (Date.now() - new Date(kma.fetchedAt).getTime() >= 6 * 3600 * 1000) return null;
+  const day = kma.days[dateKey(dayOffset)];
+  if (!day || !day.hours) return null;
+  const nowH = kstNow().getHours();
+  const hours = day.hours.filter(h => h.hour >= 6 && h.hour <= 22 && (dayOffset > 0 || h.hour >= nowH));
+  // 밤늦어 표시 시간대가 비어도 기상청 데이터 자체는 신선하므로 강수 없음으로 본다
+  if (!hours.length) return { kind: "clear", text: "강수 없음 (기상청)" };
+  const wet = hours.filter(h => (h.pty && h.pty !== 0) || (h.snoMax || 0) > 0 || (h.pcpMax || 0) > 0);
+  if (!wet.length) {
+    const maxPop = Math.max.apply(null, hours.map(h => h.pop || 0).concat([0]));
+    if (maxPop >= 40) return { kind: "rain", text: "강수확률 최대 " + Math.round(maxPop) + "% (기상청)" };
+    return { kind: "clear", text: "강수 없음 (기상청)" };
+  }
+  const hasSnow = wet.some(h => h.pty === 3 || h.pty === 7 || (h.snoMax || 0) > 0);
+  const hasRain = wet.some(h => [1, 2, 4, 5, 6].includes(h.pty));
+  const kind = hasSnow && hasRain ? "mix" : hasSnow ? "snow" : "rain";
+  const snowMin = wet.reduce((a, h) => a + (h.snoMin || 0), 0);
+  const snowMax = wet.reduce((a, h) => a + (h.snoMax || 0), 0);
+  const rainMin = wet.reduce((a, h) => a + (h.pcpMin || 0), 0);
+  const rainMax = wet.reduce((a, h) => a + (h.pcpMax || 0), 0);
+  const firstH = wet[0].hour;
+  const when = (firstH < 12 ? "오전 " + firstH : firstH === 12 ? "낮 12" : "오후 " + (firstH - 12)) + "시부터";
+  const label = kind === "snow" ? "눈" : kind === "mix" ? "눈비" : "비";
+  const range = (lo, hi, unit) => hi <= 0 ? ""
+    : " · " + (lo > 0 && Math.abs(hi - lo) >= 0.1
+        ? lo.toFixed(1) + "~" + hi.toFixed(1) : "~" + hi.toFixed(1)) + unit + " 예상";
+  let amt = "";
+  if (snowMax >= 0.1) amt += range(snowMin, snowMax, "cm");
+  if (rainMax >= 0.5 && kind !== "snow") amt += range(rainMin, rainMax, "mm");
+  return { kind, text: when + " " + label + amt + " (기상청)" };
+}
 function precipSummary() {
+  const k = kmaPrecipSummary();
+  if (k) return k;
   const nowH = kstNow().getHours();
   const hours = dayHours(dayOffset).filter(h => {
     const hh = +h.time.slice(11, 13);
@@ -592,8 +651,8 @@ function precipSummary() {
   const wet = hours.filter(h => isPrecipKind(wxKind(h)) || (h.snowCm || 0) > 0 || (h.rainMm || 0) > 0);
   if (!wet.length) {
     const maxProb = Math.max.apply(null, hours.map(h => h.precipProb == null ? 0 : h.precipProb).concat([0]));
-    if (maxProb >= 40) return { kind: "rain", text: "강수확률 최대 " + Math.round(maxProb) + "%" };
-    return { kind: "clear", text: "강수 없음" };
+    if (maxProb >= 40) return { kind: "rain", text: "강수확률 최대 " + Math.round(maxProb) + "% (Open-Meteo)" };
+    return { kind: "clear", text: "강수 없음 (Open-Meteo)" };
   }
   const kinds = new Set(wet.map(wxKind));
   const kind = kinds.has("snow") && (kinds.has("rain") || kinds.has("drizzle")) ? "mix"
@@ -607,7 +666,7 @@ function precipSummary() {
   let amt = "";
   if (snowCm >= 0.1) amt += " · " + snowCm.toFixed(1) + "cm 예상";
   if (rainMm >= 0.5) amt += " · " + rainMm.toFixed(1) + "mm 예상";
-  return { kind, text: when + " " + label + amt };
+  return { kind, text: when + " " + label + amt + " (Open-Meteo)" };
 }
 function reasonFor(win, level) {
   const minApp = Math.min.apply(null, win.map(h => h.apparent));
@@ -642,26 +701,48 @@ function selfStickers(win) {
 }
 function renderStickers(win) {
   const box = $("stickers"); box.innerHTML = "";
-  const fresh = warnings && warnings.fetchedAt &&
-    Date.now() - new Date(warnings.fetchedAt).getTime() < 6 * 3600 * 1000;
-  if (dayOffset === 0 && fresh && warnings.warnings && warnings.warnings.length) {
-    warnings.warnings.forEach(w => {
-      const s = document.createElement("span");
-      s.className = "sticker " + (w.level === "경보" ? "alert" : "warn");
-      s.textContent = "⚠ " + w.type + w.level + " 발효 중";
-      box.appendChild(s);
+  const fetchedMs = warnings && warnings.fetchedAt ? new Date(warnings.fetchedAt).getTime() : NaN;
+  const fresh = isFinite(fetchedMs) && Date.now() - fetchedMs < 6 * 3600 * 1000;
+  const list = warnings && warnings.warnings ? warnings.warnings : [];
+  // 오래됐더라도 발효 중 특보가 있으면 숨기지 않는다(갱신 지연 시 사라지는 문제 방지).
+  // 대신 '확인 지연' 표시를 붙인다. 비어 있고 오래된 경우에만 자체 판정으로 대체.
+  if (dayOffset === 0 && list.length) {
+    list.forEach(w => {
+      const el = document.createElement("span");
+      el.className = "sticker " + (w.level === "경보" ? "alert" : "warn");
+      el.textContent = "⚠ " + w.type + w.level + " 발효 중";
+      box.appendChild(el);
     });
+    if (!fresh) {
+      const el = document.createElement("span");
+      el.className = "sticker stale-note";
+      el.textContent = "확인 지연 · " + (isFinite(fetchedMs) ? fmtTime(warnings.fetchedAt) : "?") + " 기준";
+      box.appendChild(el);
+      return "기상청 공식 특보(고양시) · " + (warnings.issuedAt || "") +
+        " 발표 · 갱신이 늦어져 마지막 확인 기준으로 표시 중이에요.";
+    }
     return "기상청 공식 특보(고양시) · " + (warnings.issuedAt || "") + " 발표";
   }
   const self = selfStickers(win);
   self.forEach(t => {
-    const s = document.createElement("span");
-    s.className = "sticker self";
-    s.textContent = "⚠ " + t + " (자체 판정)";
-    box.appendChild(s);
+    const el = document.createElement("span");
+    el.className = "sticker self";
+    el.textContent = "⚠ " + t + " (자체 판정)";
+    box.appendChild(el);
   });
   if (self.length) return "공식 특보를 확인하지 못해 예보 수치로 자체 판정한 표시예요.";
-  return fresh ? "고양시에 발효 중인 기상특보가 없어요." : "";
+  return fresh && dayOffset === 0 ? "고양시에 발효 중인 기상특보가 없어요." : "";
+}
+function uvGrade(v) { // WHO 자외선지수 단계
+  if (v == null) return null;
+  if (v < 3) return "낮음"; if (v < 6) return "보통"; if (v < 8) return "높음";
+  if (v < 11) return "매우높음"; return "위험";
+}
+function dayUvMax() {
+  const d = data.daily ? data.daily[dateKey(dayOffset)] : null;
+  if (d && d.uvMax != null) return d.uvMax;
+  const vals = dayHours(dayOffset).map(h => h.uv).filter(v => v != null);
+  return vals.length ? Math.max.apply(null, vals) : null;
 }
 function clothing(win) {
   const minApp = Math.min.apply(null, win.map(h => h.apparent));
@@ -673,6 +754,8 @@ function clothing(win) {
   else if (minApp <= 15) clothes = "가벼운 외투나 두꺼운 긴팔이면 돼요.";
   else if (minApp <= 23) clothes = "긴팔이나 반팔+얇은 겉옷이면 돼요.";
   else clothes = "반팔에 모자, 물 자주 마시게 해주세요.";
+  const uvMax = dayUvMax();
+  if (uvMax != null && uvMax >= 6) clothes += " 자외선이 강하니 선크림과 모자를 챙기세요.";
   const mask = maxPm < 0 ? "미세먼지 정보를 확인하지 못했어요."
     : maxPm >= th.pm25Indoor ? "초미세먼지가 매우 나빠요. 실외 이동은 피하고, 나가면 마스크를 꼭 씌워주세요."
     : maxPm >= th.pm25Mask ? "초미세먼지가 나쁜 편이라 마스크를 챙기세요."
@@ -700,8 +783,20 @@ function checklistItems(win) {
   if (maxPm >= th.pm25Mask) items.push("마스크");
   if (maxProb >= th.precipProbShort) items.push("우산");
   if (minApp <= 0) items.push("모자·장갑");
-  if (maxApp >= 25) items.push("선크림·모자");
+  const uvMax = dayUvMax();
+  if (maxApp >= 25 || (uvMax != null && uvMax >= 6)) items.push("선크림·모자");
   return items;
+}
+function uvChip() {
+  const v = dayUvMax();
+  if (v == null) return "";
+  return "<span class='chip" + (v >= 6 ? " uv-high" : "") + "'>자외선 최대 " +
+    v.toFixed(1) + " " + uvGrade(v) + "</span>";
+}
+function sunChip() {
+  const d = data.daily ? data.daily[dateKey(dayOffset)] : null;
+  if (!d || !d.sunrise || !d.sunset) return "";
+  return "<span class='chip'>일출 " + d.sunrise.slice(11, 16) + " · 일몰 " + d.sunset.slice(11, 16) + "</span>";
 }
 function render() {
   if (!data) return;
@@ -721,7 +816,8 @@ function render() {
   $("verdictChips").innerHTML =
     "<span class='chip'>" + (mode === "car" ? "자동차" : "도보") + " 기준</span>" +
     "<span class='chip'>추천 " + startH + "시~" + endH + "시</span>" +
-    "<span class='chip precip " + ps.kind + "'>" + wxIcon(ps.kind) + ps.text + "</span>";
+    "<span class='chip precip " + ps.kind + "'>" + wxIcon(ps.kind) + ps.text + "</span>" +
+    uvChip() + sunChip();
   const avgApp = win.reduce((s, h) => s + h.apparent, 0) / win.length;
   $("verdictCard").style.background = apparentColor(avgApp);
   const warnNote = renderStickers(win);
