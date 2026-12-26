@@ -166,7 +166,19 @@ h3::before{content:""; width:4px; height:16px; border-radius:2px;
 @media (prefers-color-scheme:dark){
   .lv0{background:#17301d;color:#7bd88f}.lv1{background:#38300f;color:#f5c65c}.lv2{background:#3a1d1a;color:#ff9d92}
 }
-@media (max-width:400px){ .hour .meta{display:none} .verdict h2{font-size:30px} .tile .v{font-size:16px} }
+.hour{border-radius:12px}
+.hour.wx-rain{background:rgba(43,111,212,.09)}
+.hour.wx-snow{background:rgba(56,182,211,.16)}
+.hour.wx-mix{background:rgba(124,93,220,.12)}
+.hour.wx-thunder{background:rgba(217,119,6,.12)}
+.wx-ico{width:24px;height:24px;flex:none;display:grid;place-items:center}
+.wx-ico svg{width:22px;height:22px}
+.chip.precip{display:inline-flex;align-items:center;gap:5px}
+.chip.precip svg{width:15px;height:15px}
+.chip.precip.snow{background:rgba(186,230,253,.92);color:#075985;border-color:rgba(255,255,255,.6)}
+.chip.precip.rain{background:rgba(191,219,254,.92);color:#1e40af;border-color:rgba(255,255,255,.6)}
+.chip.precip.mix{background:rgba(221,214,254,.92);color:#5b21b6;border-color:rgba(255,255,255,.6)}
+@media (max-width:400px){ .hour .meta{display:none} .verdict h2{font-size:30px} .tile .v{font-size:16px} .hour .temp{width:82px} }
 /* guide rows */
 .guide-row{display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--border)}
 .guide-row:first-child{padding-top:2px}
@@ -409,7 +421,7 @@ async function fetchData() {
   const q = "latitude=" + loc.lat + "&longitude=" + loc.lon + "&timezone=Asia%2FSeoul&forecast_days=3";
   const [fc, aq] = await Promise.all([
     fetch("https://api.open-meteo.com/v1/forecast?" + q +
-      "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,wind_speed_10m,weather_code&wind_speed_unit=ms")
+      "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,rain,snowfall,wind_speed_10m,weather_code&wind_speed_unit=ms")
       .then(r => { if (!r.ok) throw new Error("forecast " + r.status); return r.json(); }),
     fetch("https://air-quality-api.open-meteo.com/v1/air-quality?" + q + "&hourly=pm2_5,pm10")
       .then(r => { if (!r.ok) throw new Error("air " + r.status); return r.json(); })
@@ -423,6 +435,7 @@ async function fetchData() {
   const hours = h.time.map((t, i) => ({
     time: t, temp: h.temperature_2m[i], apparent: h.apparent_temperature[i],
     precipProb: h.precipitation_probability[i], precipMm: h.precipitation[i],
+    rainMm: h.rain ? h.rain[i] : null, snowCm: h.snowfall ? h.snowfall[i] : null,
     wind: h.wind_speed_10m[i], code: h.weather_code[i],
     pm25: air[t] ? air[t].pm25 : null, pm10: air[t] ? air[t].pm10 : null
   }));
@@ -437,7 +450,7 @@ async function fetchWarnings() {
 }
 async function load(force) {
   const cached = store.get("cache", null);
-  if (!force && cached && cached.locName === loc.name &&
+  if (!force && cached && cached.locName === loc.name && cached.hours && cached.hours[0] && cached.hours[0].snowCm !== undefined &&
       Date.now() - new Date(cached.fetchedAt).getTime() < 30 * 60 * 1000) {
     data = cached;
   } else {
@@ -518,6 +531,73 @@ function pmGrade(v, mask, indoor) {
   if (v >= mask * 0.5) return "보통"; return "좋음";
 }
 const LV_TEXT = ["짧은 실외 가능", "짧은 이동 주의", "실내 추천"];
+
+/* ---------- weather kind (눈·비) ---------- */
+function wxKind(h) {
+  const c = h.code;
+  if (c != null) {
+    if (c === 0) return "clear";
+    if (c === 1 || c === 2) return "partly";
+    if (c === 3) return "cloudy";
+    if (c === 45 || c === 48) return "fog";
+    if (c === 51 || c === 53 || c === 55) return "drizzle";
+    if (c === 56 || c === 57 || c === 66 || c === 67) return "mix";
+    if (c === 61 || c === 63 || c === 65 || c === 80 || c === 81 || c === 82) return "rain";
+    if (c === 71 || c === 73 || c === 75 || c === 77 || c === 85 || c === 86) return "snow";
+    if (c === 95 || c === 96 || c === 99) return "thunder";
+  }
+  if ((h.snowCm || 0) > 0 && (h.rainMm || 0) > 0) return "mix";
+  if ((h.snowCm || 0) > 0) return "snow";
+  if ((h.rainMm || 0) > 0 || (h.precipMm || 0) > 0) return "rain";
+  return "cloudy";
+}
+const WX_LABEL = { clear:"맑음", partly:"대체로 맑음", cloudy:"흐림", fog:"안개",
+  drizzle:"이슬비", rain:"비", snow:"눈", mix:"눈비", thunder:"천둥번개" };
+function wxIcon(kind) {
+  const sun = "<circle cx='12' cy='12' r='4.2' fill='#f59a0c'/><g stroke='#f59a0c' stroke-width='2' stroke-linecap='round'><path d='M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7'/></g>";
+  const cloud = (fill, y) => "<path d='M7 18.5a4.3 4.3 0 0 1-.6-8.55A5.6 5.6 0 0 1 17.3 8.6 4.6 4.6 0 0 1 17.6 18.5z' fill='" + fill + "' transform='translate(0 " + (y || 0) + ")'/>";
+  const drops = "<g stroke='#2b6fd4' stroke-width='2.2' stroke-linecap='round'><path d='M8 19.5l-1 2.4M12.5 19.5l-1 2.4M17 19.5l-1 2.4'/></g>";
+  const flakes = "<g stroke='#38b6d3' stroke-width='1.9' stroke-linecap='round'><path d='M8 19v3.4M6.5 19.9h3M12.5 19v3.4M11 19.9h3M17 19v3.4M15.5 19.9h3'/></g>";
+  const body = {
+    clear: sun,
+    partly: "<circle cx='8.5' cy='8' r='3.4' fill='#f59a0c'/><g stroke='#f59a0c' stroke-width='1.9' stroke-linecap='round'><path d='M8.5 1.8v1.8M2.3 8h1.8M4.1 3.6l1.3 1.3M12.9 3.6l-1.3 1.3'/></g>" + cloud("#c3cedb", 2.5),
+    cloudy: cloud("#aebccf"),
+    fog: cloud("#c3cedb", -2) + "<g stroke='#94a3b8' stroke-width='2' stroke-linecap='round'><path d='M6 19.5h12M8 22h8'/></g>",
+    drizzle: cloud("#aebccf", -2.5) + "<g fill='#2b6fd4'><circle cx='8.5' cy='20' r='1.2'/><circle cx='12.5' cy='21.4' r='1.2'/><circle cx='16.5' cy='20' r='1.2'/></g>",
+    rain: cloud("#93a9c4", -2.5) + drops,
+    snow: cloud("#b9c9dc", -2.5) + flakes,
+    mix: cloud("#a8b4d4", -2.5) + "<g stroke='#2b6fd4' stroke-width='2.2' stroke-linecap='round'><path d='M8.5 19.5l-1 2.4'/></g>" + "<g stroke='#38b6d3' stroke-width='1.9' stroke-linecap='round'><path d='M14.5 19v3.4M13 19.9h3'/></g>",
+    thunder: cloud("#8fa3bd", -2.5) + "<path d='M12.6 16.5 9.8 21h2.1l-1 2.6 3.6-4.7h-2.2l1.2-2.4z' fill='#f59a0c'/>"
+  }[kind] || cloud("#aebccf");
+  return "<svg viewBox='0 0 24 24' aria-hidden='true'>" + body + "</svg>";
+}
+function isPrecipKind(k) { return ["drizzle","rain","snow","mix","thunder"].includes(k); }
+function precipSummary() {
+  const nowH = kstNow().getHours();
+  const hours = dayHours(dayOffset).filter(h => {
+    const hh = +h.time.slice(11, 13);
+    return hh >= 6 && hh <= 22 && (dayOffset > 0 || hh >= nowH);
+  });
+  const wet = hours.filter(h => isPrecipKind(wxKind(h)) || (h.snowCm || 0) > 0 || (h.rainMm || 0) > 0);
+  if (!wet.length) {
+    const maxProb = Math.max.apply(null, hours.map(h => h.precipProb == null ? 0 : h.precipProb).concat([0]));
+    if (maxProb >= 40) return { kind: "rain", text: "강수확률 최대 " + Math.round(maxProb) + "%" };
+    return { kind: "clear", text: "강수 없음" };
+  }
+  const kinds = new Set(wet.map(wxKind));
+  const kind = kinds.has("snow") && (kinds.has("rain") || kinds.has("drizzle")) ? "mix"
+    : kinds.has("snow") ? "snow" : kinds.has("mix") ? "mix"
+    : kinds.has("thunder") ? "thunder" : "rain";
+  const snowCm = wet.reduce((s, h) => s + (h.snowCm || 0), 0);
+  const rainMm = wet.reduce((s, h) => s + (h.rainMm || 0), 0);
+  const firstH = +wet[0].time.slice(11, 13);
+  const when = (firstH < 12 ? "오전 " + firstH : firstH === 12 ? "낮 12" : "오후 " + (firstH - 12)) + "시부터";
+  const label = kind === "snow" ? "눈" : kind === "mix" ? "눈비" : kind === "thunder" ? "천둥·비" : "비";
+  let amt = "";
+  if (snowCm >= 0.1) amt += " · " + snowCm.toFixed(1) + "cm 예상";
+  if (rainMm >= 0.5) amt += " · " + rainMm.toFixed(1) + "mm 예상";
+  return { kind, text: when + " " + label + amt };
+}
 function reasonFor(win, level) {
   const minApp = Math.min.apply(null, win.map(h => h.apparent));
   const maxApp = Math.max.apply(null, win.map(h => h.apparent));
@@ -528,7 +608,11 @@ function reasonFor(win, level) {
   if (minApp <= th.shortApparentLow) parts.push("체감 " + minApp.toFixed(1) + "°까지 떨어져요");
   else if (maxApp >= th.shortApparentHigh) parts.push("체감 " + maxApp.toFixed(1) + "°까지 올라가요");
   if (maxPm >= th.pm25Mask) parts.push("초미세먼지가 나빠 마스크를 챙기세요");
-  if (maxProb >= th.precipProbShort) parts.push("강수확률 " + Math.round(maxProb) + "%예요");
+  const wetKinds = new Set(win.map(wxKind).filter(isPrecipKind));
+  if (wetKinds.has("snow")) parts.push("추천 시간대에 눈이 와요");
+  else if (wetKinds.has("mix")) parts.push("추천 시간대에 눈비가 와요");
+  else if (wetKinds.size) parts.push("추천 시간대에 비가 와요");
+  else if (maxProb >= th.precipProbShort) parts.push("강수확률 " + Math.round(maxProb) + "%예요");
   if (maxWind >= th.windShortMs) parts.push("바람이 " + maxWind.toFixed(1) + "m/s로 강해요");
   if (!parts.length) return level === 0 ? "날씨·미세먼지 모두 무난해요." : "큰 문제는 없지만 짧게 다녀오세요.";
   return parts.join(" · ") + ".";
@@ -622,9 +706,11 @@ function render() {
   $("verdictSub").textContent = (dayOffset === 0 ? "오늘" : "내일") + " · 태오 " + ageText(now) + " · " + loc.name;
   $("verdictTitle").textContent = LV_TEXT[bw.level];
   const startH = +win[0].time.slice(11, 13), endH = +win[win.length - 1].time.slice(11, 13) + 1;
+  const ps = precipSummary();
   $("verdictChips").innerHTML =
     "<span class='chip'>" + (mode === "car" ? "자동차" : "도보") + " 기준</span>" +
-    "<span class='chip'>추천 " + startH + "시~" + endH + "시</span>";
+    "<span class='chip'>추천 " + startH + "시~" + endH + "시</span>" +
+    "<span class='chip precip " + ps.kind + "'>" + wxIcon(ps.kind) + ps.text + "</span>";
   const avgApp = win.reduce((s, h) => s + h.apparent, 0) / win.length;
   $("verdictCard").style.background = apparentColor(avgApp);
   const warnNote = renderStickers(win);
@@ -639,7 +725,10 @@ function render() {
     tile("체감", minApp.toFixed(1) + "°", "~ " + maxApp.toFixed(1) + "°") +
     tile("초미세", maxPm25 < 0 ? "-" : maxPm25.toFixed(1), pmGrade(maxPm25 < 0 ? null : maxPm25, th.pm25Mask, th.pm25Indoor)) +
     tile("미세", maxPm10 < 0 ? "-" : maxPm10.toFixed(1), pmGrade(maxPm10 < 0 ? null : maxPm10, th.pm10Mask, th.pm10Indoor)) +
-    tile("강수", Math.round(maxProb) + "%", "바람 " + maxWind.toFixed(1) + "m/s");
+    tile("강수", Math.round(maxProb) + "%",
+      win.reduce((s, h) => s + (h.snowCm || 0), 0) >= 0.1
+        ? "눈 " + win.reduce((s, h) => s + (h.snowCm || 0), 0).toFixed(1) + "cm"
+        : "바람 " + maxWind.toFixed(1) + "m/s");
   $("verdictDetail").innerHTML =
     "<p>추천 시간대(" + startH + "시~" + endH + "시) 기준 수치예요. 하루 전체와 다를 수 있어요.</p>" +
     "<p>판정 기준: 체감 " + th.indoorApparentLow + "° 이하·" + th.indoorApparentHigh + "° 이상, 초미세 " +
@@ -697,13 +786,17 @@ function renderHours() {
   $("hourTitle").textContent = (dayOffset === 0 ? "오늘" : "내일") + " 시간별";
   $("hours").innerHTML = hours.map(h => {
     const lv = hourLevel(h);
-    return "<div class='hour'><span class='t'>" + h.time.slice(11, 13) + "시</span>" +
-      "<span class='dot' style='background:" + tempDot(h.temp) + "'></span>" +
+    const kind = wxKind(h);
+    const amt = (h.snowCm || 0) >= 0.05 ? "눈 " + h.snowCm.toFixed(1) + "cm"
+      : (h.rainMm || 0) >= 0.1 ? "비 " + h.rainMm.toFixed(1) + "mm"
+      : "강수 " + (h.precipProb == null ? "-" : Math.round(h.precipProb) + "%");
+    return "<div class='hour" + (isPrecipKind(kind) ? " wx-" + kind : "") + "'><span class='t'>" + h.time.slice(11, 13) + "시</span>" +
+      "<span class='wx-ico' title='" + WX_LABEL[kind] + "' aria-label='" + WX_LABEL[kind] + "'>" + wxIcon(kind) + "</span>" +
       "<span class='temp'>" + h.temp.toFixed(1) + "° <small>체감 " + h.apparent.toFixed(1) + "°</small></span>" +
       "<span class='bar'><i style='--bar-c:" + tempDot(h.apparent) + ";width:" +
       Math.max(4, Math.min(100, (h.apparent + 20) / 55 * 100)).toFixed(0) + "%'></i></span>" +
       "<span class='meta'>초미세 " + (h.pm25 == null ? "-" : Math.round(h.pm25)) +
-      " · 강수 " + (h.precipProb == null ? "-" : Math.round(h.precipProb) + "%") +
+      " · " + amt +
       " · 바람 " + h.wind.toFixed(1) + "</span>" +
       "<span class='lv lv" + lv + "'>" + ["가능", "주의", "실내"][lv] + "</span></div>";
   }).join("") || "<p style='color:var(--muted);font-size:14px'>표시할 시간별 데이터가 없어요.</p>";
