@@ -1,0 +1,53 @@
+name: 기상청 적설·강수 갱신
+
+on:
+  schedule:
+    # 정각·30분은 예약이 몰려 지연되기 쉬워 12·42분으로 오프셋 (30분 간격)
+    - cron: "12,42 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kma
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 기상청 동네예보 조회
+        id: fetch
+        run: |
+          if python3 scripts/fetch_kma.py; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "조회 실패 — 기존 kma.json 유지"
+          fi
+      - name: 변경 있으면 커밋
+        id: commit
+        if: steps.fetch.outputs.ok == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 스크립트가 내용 변경 또는 fetchedAt 2시간 경과 때만 파일을 다시 쓰므로,
+          # 파일이 바뀌었으면 그대로 커밋한다(fetchedAt만 바뀐 갱신 커밋 포함).
+          git add kma.json
+          if ! git diff --cached --quiet -- kma.json; then
+            git commit -m "기상청 적설·강수 갱신"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "예보 변경 없음 (fetchedAt도 최근)"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      # GITHUB_TOKEN으로 한 push는 pages 워크플로를 깨우지 않으므로 직접 실행한다
+      - name: Pages 재배포
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

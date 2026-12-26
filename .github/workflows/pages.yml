@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html warnings.json manifest.webmanifest icon-192.png icon-512.png apple-touch-icon.png _site/
+          cp kma.json _site/ 2>/dev/null || echo "kma.json 없음 — 기상청 워크플로 첫 실행 후 포함"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
