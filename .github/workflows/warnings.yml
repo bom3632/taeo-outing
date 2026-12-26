@@ -1,0 +1,51 @@
+name: 기상특보 갱신
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: warnings
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 기상청 특보 조회
+        id: fetch
+        run: |
+          if python3 scripts/fetch_warnings.py; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "조회 실패 — 기존 warnings.json 유지"
+          fi
+      - name: 변경 있으면 커밋
+        id: commit
+        if: steps.fetch.outputs.ok == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # fetchedAt만 바뀐 경우 커밋하지 않도록 내용(특보·발표시각) 비교
+          if git diff -U0 warnings.json | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -qv 'fetchedAt'; then
+            git add warnings.json
+            git commit -m "기상특보 갱신"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "특보 내용 변경 없음"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      # GITHUB_TOKEN으로 한 push는 pages 워크플로를 깨우지 않으므로 직접 실행한다
+      - name: Pages 재배포
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
