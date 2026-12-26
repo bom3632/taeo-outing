@@ -60,6 +60,14 @@ button:active{transform:scale(.96)}
 .locname::before{content:""; width:8px; height:8px; border-radius:50%;
   background:var(--accent); box-shadow:0 0 0 4px rgba(56,182,211,.18)}
 .locrow .spacer{flex:1}
+#gpsBtn{display:inline-flex; align-items:center; gap:5px}
+#gpsBtn svg{width:15px; height:15px; flex:none}
+#gpsBtn:disabled{opacity:.65; cursor:default}
+#gpsBtn .spin{animation:gpsSpin .8s linear infinite; transform-origin:center}
+@keyframes gpsSpin{to{transform:rotate(360deg)}}
+.gpsmsg{display:none; margin-top:8px; font-size:12.5px; font-weight:600; color:#c2410c}
+.gpsmsg.show{display:block}
+@media (prefers-color-scheme:dark){.gpsmsg{color:#fdba74}}
 .presets{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
 .presets button{padding:6px 12px; font-size:12.5px}
 .presets button.on{background:linear-gradient(135deg,#22b8cf,#0e7490); border-color:transparent; color:#fff;
@@ -90,7 +98,7 @@ button:active{transform:scale(.96)}
 #main>*:nth-child(4){animation-delay:.14s} #main>*:nth-child(5){animation-delay:.19s}
 #main>*:nth-child(6){animation-delay:.24s} #main>*:nth-child(7){animation-delay:.29s}
 @media (prefers-reduced-motion:reduce){
-  .seg .thumb{transition:none} .skl{animation:none!important}
+  .seg .thumb{transition:none} .skl{animation:none!important} #gpsBtn .spin{animation:none}
   #main>*{animation:none!important} *{transition:none!important}
 }
 /* hero verdict card */
@@ -248,9 +256,11 @@ h3::before{content:""; width:4px; height:16px; border-radius:2px;
     <div class="locrow">
       <span class="locname" id="locName">고양시 삼송동</span>
       <span class="spacer"></span>
+      <button id="gpsBtn" type="button" aria-label="현재 위치로 조회"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span id="gpsLabel">현재 위치</span></button>
       <button id="searchToggle" type="button">위치 검색</button>
       <button id="refreshBtn" type="button">↻ 새로고침</button>
     </div>
+    <div class="gpsmsg" id="gpsMsg" role="status"></div>
     <div class="presets" id="presets"></div>
   </div>
   <div class="searchrow" id="searchRow">
@@ -603,7 +613,7 @@ function render() {
   $("locName").textContent = loc.name;
   $("updated").textContent = fmtTime(data.fetchedAt) + " 조회";
   document.querySelectorAll("#presets button").forEach(b =>
-    b.classList.toggle("on", b.dataset.name === loc.name));
+    b.classList.toggle("on", !loc.gps && b.dataset.name === loc.name));
   const cand = candidateHours(dayOffset);
   const bw = bestWindow(cand.length ? cand : dayHours(dayOffset));
   if (!bw) return;
@@ -766,6 +776,44 @@ PRESETS.forEach(p => {
 segWire("segDay", v => { dayOffset = +v; render(); });
 segWire("segMode", v => { mode = v; store.set("mode", mode); render(); });
 segSet("segMode", mode);
+async function reverseName(lat, lon) {
+  try {
+    const r = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" +
+      lat + "&longitude=" + lon + "&localityLanguage=ko");
+    if (!r.ok) return null;
+    const j = await r.json();
+    const admin = (j.localityInfo && j.localityInfo.administrative) || [];
+    const gu = (admin.find(a => a.adminLevel === 7) || {}).name;
+    const parts = [gu || j.city, j.locality].filter((v, i, a) => v && a.indexOf(v) === i);
+    return parts.length ? parts.join(" ") : null;
+  } catch (e) { return null; }
+}
+$("gpsBtn").addEventListener("click", () => {
+  const btn = $("gpsBtn"), label = $("gpsLabel"), msg = $("gpsMsg");
+  const fail = t => { msg.textContent = t; msg.classList.add("show"); };
+  msg.classList.remove("show");
+  if (!navigator.geolocation) { fail("이 브라우저는 위치 기능을 지원하지 않아요."); return; }
+  btn.disabled = true;
+  btn.querySelector("svg").classList.add("spin");
+  label.textContent = "위치 확인 중…";
+  const done = () => {
+    btn.disabled = false;
+    btn.querySelector("svg").classList.remove("spin");
+    label.textContent = "현재 위치";
+  };
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const lat = +pos.coords.latitude.toFixed(4), lon = +pos.coords.longitude.toFixed(4);
+    const name = await reverseName(lat, lon);
+    done();
+    loc = { name: name || "현재 위치", lat, lon, gps: true };
+    store.set("loc", loc); data = null; load(true);
+  }, err => {
+    done();
+    fail(err.code === 1 ? "위치 권한이 거부됐어요. 브라우저 설정에서 허용해 주세요."
+      : err.code === 3 ? "위치 확인이 오래 걸려요. 다시 눌러 주세요."
+      : "현재 위치를 확인하지 못했어요.");
+  }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+});
 $("refreshBtn").addEventListener("click", () => load(true));
 $("retryBtn").addEventListener("click", () => load(true));
 $("searchToggle").addEventListener("click", () => {
