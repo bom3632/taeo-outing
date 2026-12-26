@@ -164,6 +164,9 @@ h3::before{content:""; width:4px; height:16px; border-radius:2px;
 .dot{width:10px; height:10px; border-radius:50%; flex:none; box-shadow:0 0 0 3px var(--surface2)}
 .hour .temp{width:92px; font-variant-numeric:tabular-nums}
 .hour .temp small{color:var(--muted)}
+.hour-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px}
+.hour-head h3{margin:0}
+.hour-legend{font-size:11px; color:var(--muted); white-space:nowrap}
 .hour .bar{flex:1; height:7px; border-radius:99px; background:var(--surface2); overflow:hidden; min-width:26px}
 .hour .bar i{display:block; height:100%; border-radius:99px;
   background:linear-gradient(90deg, rgba(255,255,255,.25), transparent), var(--bar-c,#38b6d3)}
@@ -345,7 +348,7 @@ h3::before{content:""; width:4px; height:16px; border-radius:2px;
     </section>
 
     <section class="card">
-      <h3 id="hourTitle">시간별</h3>
+      <div class="hour-head"><h3 id="hourTitle">시간별</h3><span class="hour-legend">막대: 체감 상대 비교</span></div>
       <div id="hours"></div>
     </section>
 
@@ -792,6 +795,14 @@ function renderHours() {
     return hh >= 6 && hh <= 22 && (dayOffset > 0 || hh >= nowH);
   });
   $("hourTitle").textContent = (dayOffset === 0 ? "오늘" : "내일") + " 시간별";
+  // 막대는 그날 표시 시간대 체감 범위 기준 상대 비교 (고정 스케일은 겨울에 점처럼 몰림)
+  const apps = hours.map(h => h.apparent).filter(v => isFinite(v));
+  const aMin = apps.length ? Math.min.apply(null, apps) : 0;
+  const aMax = apps.length ? Math.max.apply(null, apps) : 0;
+  const aRange = aMax - aMin;
+  const aPad = Math.max(aRange * 0.1, (8 - aRange) / 2, 0); // 양끝 10% 여유 + 최소 스팬 8°
+  const aLo = aMin - aPad, aSpan = Math.max(aRange + aPad * 2, 8);
+  const barPct = v => Math.max(4, Math.min(100, (v - aLo) / aSpan * 100));
   $("hours").innerHTML = hours.map(h => {
     const lv = hourLevel(h);
     const kind = wxKind(h);
@@ -801,8 +812,8 @@ function renderHours() {
     return "<div class='hour" + (isPrecipKind(kind) ? " wx-" + kind : "") + "'><span class='t'>" + h.time.slice(11, 13) + "시</span>" +
       "<span class='wx-ico' title='" + WX_LABEL[kind] + "' aria-label='" + WX_LABEL[kind] + "'>" + wxIcon(kind) + "</span>" +
       "<span class='temp'>" + h.temp.toFixed(1) + "° <small>체감 " + h.apparent.toFixed(1) + "°</small></span>" +
-      "<span class='bar'><i style='--bar-c:" + tempDot(h.apparent) + ";width:" +
-      Math.max(4, Math.min(100, (h.apparent + 20) / 55 * 100)).toFixed(0) + "%'></i></span>" +
+      "<span class='bar' title='체감 상대 비교' role='img' aria-label='체감 상대 비교'><i style='--bar-c:" + tempDot(h.apparent) + ";width:" +
+      barPct(h.apparent).toFixed(0) + "%'></i></span>" +
       "<span class='meta'>초미세 " + (h.pm25 == null ? "-" : Math.round(h.pm25)) +
       " · " + amt +
       " · 바람 " + h.wind.toFixed(1) + "</span>" +
