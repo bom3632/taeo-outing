@@ -1,134 +1,40 @@
 {
   "region": "고양시 삼송동",
   "dongCode": "4128157600",
-  "fetchedAt": "2026-12-27T18:31:24+09:00",
+  "fetchedAt": "2026-12-28T04:06:43+09:00",
   "source": "기상청 날씨누리 동네예보",
   "days": {
-    "2026-12-27": {
-      "hours": [
-        {
-          "hour": 20,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
-          "hour": 21,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
-          "hour": 22,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
-          "hour": 23,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
-          "hour": 0,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        }
-      ]
-    },
     "2026-12-28": {
       "hours": [
         {
-          "hour": 1,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
-          "hour": 2,
-          "pty": 3,
-          "pop": 60.0,
-          "pcpMin": 0.0,
-          "pcpMax": 1.0,
-          "snoMin": 0.0,
-          "snoMax": 0.5,
-          "weather": "보통눈"
-        },
-        {
-          "hour": 3,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
-          "hour": 4,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
           "hour": 5,
-          "pty": 3,
-          "pop": 60.0,
+          "pty": 0,
+          "pop": 30.0,
           "pcpMin": 0.0,
-          "pcpMax": 1.0,
-          "snoMin": 0.9,
-          "snoMax": 0.9,
-          "weather": "보통눈"
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "흐림"
         },
         {
           "hour": 6,
-          "pty": 0,
-          "pop": 0.0,
+          "pty": 3,
+          "pop": 60.0,
           "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "맑음"
+          "pcpMax": 1.0,
+          "snoMin": 0.6,
+          "snoMax": 0.6,
+          "weather": "눈"
         },
         {
           "hour": 7,
-          "pty": 0,
-          "pop": 0.0,
+          "pty": 3,
+          "pop": 60.0,
           "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "맑음"
+          "pcpMax": 1.0,
+          "snoMin": 0.6,
+          "snoMax": 0.6,
+          "weather": "눈"
         },
         {
           "hour": 8,
@@ -533,6 +439,250 @@
           "snoMin": 0.0,
           "snoMax": 0.0,
           "weather": "맑음"
+        },
+        {
+          "hour": 0,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        }
+      ]
+    },
+    "2026-12-30": {
+      "hours": [
+        {
+          "hour": 1,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 2,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 3,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 4,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 5,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 6,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 7,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 8,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 9,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 10,
+          "pty": 0,
+          "pop": 0.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "맑음"
+        },
+        {
+          "hour": 11,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 12,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 13,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 14,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 15,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 16,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 17,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 18,
+          "pty": 0,
+          "pop": 30.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "흐림"
+        },
+        {
+          "hour": 19,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 20,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 21,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 22,
+          "pty": 0,
+          "pop": 20.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "구름 많음"
+        },
+        {
+          "hour": 23,
+          "pty": 0,
+          "pop": 30.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "흐림"
         },
         {
           "hour": 0,
