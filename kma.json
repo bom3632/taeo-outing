@@ -1,51 +1,11 @@
 {
   "region": "고양시 삼송동",
   "dongCode": "4128157600",
-  "fetchedAt": "2026-12-28T07:50:39+09:00",
+  "fetchedAt": "2026-12-28T11:47:14+09:00",
   "source": "기상청 날씨누리 동네예보",
   "days": {
     "2026-12-28": {
       "hours": [
-        {
-          "hour": 9,
-          "pty": 0,
-          "pop": 0.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "맑음"
-        },
-        {
-          "hour": 10,
-          "pty": 0,
-          "pop": 0.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "맑음"
-        },
-        {
-          "hour": 11,
-          "pty": 0,
-          "pop": 0.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "맑음"
-        },
-        {
-          "hour": 12,
-          "pty": 0,
-          "pop": 0.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "맑음"
-        },
         {
           "hour": 13,
           "pty": 0,
