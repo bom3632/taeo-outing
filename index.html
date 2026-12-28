@@ -153,6 +153,7 @@ button:active{transform:scale(.96)}
   .sticker.self{background:rgba(255,255,255,.9); color:#8a5a00; box-shadow:0 3px 10px rgba(0,0,0,.2)}
 .reason{font-size:15px; font-weight:600; margin:2px 0 14px}
 /* KPI tiles */
+.tiles-caption{font-size:11.5px; font-weight:600; opacity:.85; margin:-6px 0 7px}
 .tiles{display:grid; grid-template-columns:repeat(5,1fr); gap:6px}
 .tile{position:relative; overflow:hidden; background:rgba(255,255,255,.17);
   border:1px solid rgba(255,255,255,.24); border-radius:15px; padding:10px 9px 9px; min-width:0;
@@ -369,6 +370,7 @@ h3::before{content:""; width:4px; height:16px; border-radius:2px;
       <div id="stickers"></div>
       <div class="chips" id="verdictChips"></div>
       <p class="reason" id="verdictReason"></p>
+      <div class="tiles-caption" id="tilesCaption"></div>
       <div class="tiles" id="tiles"></div>
       <details>
         <summary>자세히 보기</summary>
@@ -923,6 +925,8 @@ function render() {
   const maxProb = Math.max.apply(null, win.map(h => h.precipProb == null ? 0 : h.precipProb));
   const maxWind = Math.max.apply(null, win.map(h => h.wind));
   const uvMax = dayUvMax();
+  $("tilesCaption").textContent =
+    "체감·초미세·강수는 추천 시간대(" + startH + "~" + endH + "시) 기준 · 자외선은 하루 최대";
   $("tiles").innerHTML =
     tile("판정", ["가능", "주의", "실내"][bw.level], startH + "~" + endH + "시") +
     tile("체감", minApp.toFixed(1) + "°", "~ " + maxApp.toFixed(1) + "°") +
