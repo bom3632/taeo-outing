@@ -64,22 +64,28 @@ button{font:inherit; cursor:pointer; border:1px solid var(--border); background:
 button:active{transform:scale(.96)}
 /* location toolbar */
 .locbar{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
-  box-shadow:var(--shadow); padding:13px 14px; margin-bottom:12px}
-.locrow{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
-.locname{font-weight:800; font-size:16px; letter-spacing:-.01em; display:flex; align-items:center; gap:5px}
-.locname::before{content:""; width:8px; height:8px; border-radius:50%;
-  background:var(--accent); box-shadow:0 0 0 4px rgba(56,182,211,.18)}
-.locrow .spacer{flex:1}
-#gpsBtn{display:inline-flex; align-items:center; gap:5px}
-#gpsBtn svg{width:15px; height:15px; flex:none}
+  box-shadow:var(--shadow); padding:12px 13px; margin-bottom:12px}
+.locrow{display:flex; align-items:center; gap:7px}
+.locname{flex:1; min-width:0; font-weight:800; font-size:16px; letter-spacing:-.01em;
+  display:flex; align-items:center; gap:6px}
+.locname svg{width:18px; height:18px; flex:none; color:var(--accent)}
+.locname span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.iconbtn{width:42px; height:42px; flex:none; padding:0; border-radius:14px;
+  display:grid; place-items:center; color:var(--muted)}
+.iconbtn svg{width:19px; height:19px}
+.iconbtn.on{background:linear-gradient(135deg,#22b8cf,#0e7490); border-color:transparent; color:#fff;
+  box-shadow:0 4px 12px rgba(14,116,144,.32)}
 #gpsBtn:disabled{opacity:.65; cursor:default}
 #gpsBtn .spin{animation:gpsSpin .8s linear infinite; transform-origin:center}
 @keyframes gpsSpin{to{transform:rotate(360deg)}}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .gpsmsg{display:none; margin-top:8px; font-size:12.5px; font-weight:600; color:#c2410c}
 .gpsmsg.show{display:block}
-@media (prefers-color-scheme:dark){.gpsmsg{color:#fdba74}}
-.presets{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
-.presets button{padding:6px 12px; font-size:12.5px}
+.gpsmsg.busy{color:var(--muted)}
+@media (prefers-color-scheme:dark){.gpsmsg{color:#fdba74} .gpsmsg.busy{color:var(--muted)}}
+.presets{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:9px}
+.presets button{padding:7px 2px; font-size:12.5px; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .presets button.on{background:linear-gradient(135deg,#22b8cf,#0e7490); border-color:transparent; color:#fff;
   box-shadow:0 4px 12px rgba(14,116,144,.32)}
 .searchrow{display:none; gap:6px; margin-top:10px}
@@ -315,18 +321,17 @@ h3::before{content:""; width:4px; height:16px; border-radius:2px;
 
   <div class="locbar">
     <div class="locrow">
-      <span class="locname" id="locName">고양시 삼송동</span>
-      <span class="spacer"></span>
-      <button id="gpsBtn" type="button" aria-label="현재 위치로 조회"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span id="gpsLabel">현재 위치</span></button>
-      <button id="searchToggle" type="button">위치 검색</button>
-      <button id="refreshBtn" type="button">↻ 새로고침</button>
+      <span class="locname"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3" fill="currentColor" stroke="none"/></svg><span id="locName">고양시 삼송동</span></span>
+      <button id="gpsBtn" class="iconbtn" type="button" aria-label="현재 위치로 조회" title="현재 위치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span id="gpsLabel" class="sr-only">현재 위치</span></button>
+      <button id="searchToggle" class="iconbtn" type="button" aria-label="위치 검색 열기" aria-expanded="false" title="위치 검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      <button id="refreshBtn" class="iconbtn" type="button" aria-label="새로고침" title="새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3.5v4h-4"/></svg></button>
     </div>
     <div class="gpsmsg" id="gpsMsg" role="status"></div>
     <div class="presets" id="presets"></div>
-  </div>
-  <div class="searchrow" id="searchRow">
-    <input id="searchInput" type="search" placeholder="동네 이름 입력 (예: 운정, 헤이리)" autocomplete="off">
-    <button id="searchBtn" type="button">검색</button>
+    <div class="searchrow" id="searchRow">
+      <input id="searchInput" type="search" placeholder="동네 이름 입력 (예: 운정, 헤이리)" autocomplete="off">
+      <button id="searchBtn" type="button">검색</button>
+    </div>
   </div>
   <div class="results" id="results"></div>
 
@@ -1216,16 +1221,18 @@ async function reverseName(lat, lon) {
 }
 $("gpsBtn").addEventListener("click", () => {
   const btn = $("gpsBtn"), label = $("gpsLabel"), msg = $("gpsMsg");
-  const fail = t => { msg.textContent = t; msg.classList.add("show"); };
-  msg.classList.remove("show");
+  const fail = t => { msg.textContent = t; msg.classList.remove("busy"); msg.classList.add("show"); };
+  msg.classList.remove("show", "busy");
   if (!navigator.geolocation) { fail("이 브라우저는 위치 기능을 지원하지 않아요."); return; }
   btn.disabled = true;
   btn.querySelector("svg").classList.add("spin");
   label.textContent = "위치 확인 중…";
+  msg.textContent = "위치 확인 중…"; msg.classList.add("show", "busy");
   const done = () => {
     btn.disabled = false;
     btn.querySelector("svg").classList.remove("spin");
     label.textContent = "현재 위치";
+    msg.classList.remove("show", "busy");
   };
   navigator.geolocation.getCurrentPosition(async pos => {
     const lat = +pos.coords.latitude.toFixed(4), lon = +pos.coords.longitude.toFixed(4);
@@ -1243,8 +1250,11 @@ $("gpsBtn").addEventListener("click", () => {
 $("refreshBtn").addEventListener("click", () => load(true));
 $("retryBtn").addEventListener("click", () => load(true));
 $("searchToggle").addEventListener("click", () => {
-  $("searchRow").classList.toggle("show");
-  if ($("searchRow").classList.contains("show")) $("searchInput").focus();
+  const open = $("searchRow").classList.toggle("show");
+  $("searchToggle").classList.toggle("on", open);
+  $("searchToggle").setAttribute("aria-expanded", String(open));
+  $("searchToggle").setAttribute("aria-label", open ? "위치 검색 닫기" : "위치 검색 열기");
+  if (open) $("searchInput").focus();
 });
 async function searchLoc() {
   const q = $("searchInput").value.trim();
