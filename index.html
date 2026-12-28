@@ -40,8 +40,10 @@ body{margin:0; color:var(--text); min-height:100vh;
 header{display:flex; align-items:center; gap:11px; margin:2px 2px 14px}
 .brand{width:42px; height:42px; flex:none; border-radius:13px; display:grid; place-items:center;
   background:linear-gradient(140deg,#22b8cf,#0e7490 60%,#155e75); color:#fff;
-  box-shadow:0 6px 16px rgba(14,116,144,.35), inset 0 1px 0 rgba(255,255,255,.35)}
-.brand svg{width:24px; height:24px}
+  box-shadow:0 6px 16px rgba(14,116,144,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:background .45s}
+.brand svg{width:26px; height:26px; animation:brandIn .35s ease both}
+@keyframes brandIn{from{opacity:0; transform:scale(.85)} to{opacity:1; transform:none}}
 .htitle{flex:1; min-width:0}
 h1{font-size:20px; margin:0; letter-spacing:-.02em; line-height:1.2}
 .hsub{font-size:12px; color:var(--muted); margin-top:1px}
@@ -106,7 +108,7 @@ button:active{transform:scale(.96)}
 #main>*:nth-child(4){animation-delay:.14s} #main>*:nth-child(5){animation-delay:.19s}
 #main>*:nth-child(6){animation-delay:.24s} #main>*:nth-child(7){animation-delay:.29s}
 @media (prefers-reduced-motion:reduce){
-  .seg .thumb{transition:none} .skl{animation:none!important} #gpsBtn .spin{animation:none}
+  .seg .thumb{transition:none} .skl{animation:none!important} #gpsBtn .spin{animation:none} .brand svg{animation:none}
   #main>*{animation:none!important} *{transition:none!important}
 }
 /* hero verdict card */
@@ -287,7 +289,7 @@ h3::before{content:""; width:4px; height:16px; border-radius:2px;
 <body>
 <div class="wrap">
   <header>
-    <div class="brand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg></div>
+    <div class="brand" id="brand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg></div>
     <div class="htitle">
       <h1>태오 외출 판단</h1>
       <div class="hsub">날씨 · 미세먼지 한눈에</div>
@@ -628,6 +630,50 @@ function wxIcon(kind) {
   return "<svg viewBox='0 0 24 24' aria-hidden='true'>" + body + "</svg>";
 }
 function isPrecipKind(k) { return ["drizzle","rain","snow","mix","thunder"].includes(k); }
+/* ---------- 헤더 로고: 지금 날씨 반영 ---------- */
+const BRAND_BG = {
+  clear:   "linear-gradient(140deg,#22b8cf,#0e7490 60%,#155e75)",
+  partly:  "linear-gradient(140deg,#38a3c7,#1d7fa8 60%,#17617f)",
+  cloudy:  "linear-gradient(140deg,#7d93ab,#546e88 60%,#40586e)",
+  fog:     "linear-gradient(140deg,#93a5b5,#6b7f92 60%,#54687a)",
+  drizzle: "linear-gradient(140deg,#4a90c4,#2b6da8 60%,#1f5484)",
+  rain:    "linear-gradient(140deg,#3577c9,#1d5aa8 60%,#17457f)",
+  snow:    "linear-gradient(140deg,#7cc7e8,#4aa3cf 60%,#3783ad)",
+  mix:     "linear-gradient(140deg,#6d9fd8,#4a7ab8 60%,#38608f)",
+  thunder: "linear-gradient(140deg,#5b6b9e,#3d4a7d 60%,#2d3860)",
+  night:   "linear-gradient(140deg,#2b3a6e,#1c2850 60%,#131c3a)"
+};
+function moonIcon(withCloud) {
+  const moon = "<path d='M19.5 14.5A8.5 8.5 0 1 1 9.5 4.5a7 7 0 0 0 10 10z' fill='#fde68a'/>";
+  const cloud = withCloud
+    ? "<path d='M8.5 20.5a3.6 3.6 0 0 1-.5-7.16A4.7 4.7 0 0 1 17 12.2a3.9 3.9 0 0 1-.3 8.3z' fill='#c3cedb'/>"
+    : "<g fill='#fff' opacity='.85'><circle cx='18.5' cy='5' r='1'/><circle cx='21' cy='9.5' r='.8'/><circle cx='15.5' cy='3' r='.7'/></g>";
+  return "<svg viewBox='0 0 24 24' aria-hidden='true'>" + moon + cloud + "</svg>";
+}
+function renderBrand() {
+  if (!data || !data.hours) return; // 로딩 전·조회 실패 시 기존 태양 로고 유지
+  const now = kstNow();
+  const key = dateKey(0), hh = now.getHours();
+  const cur = data.hours.find(h => h.time.startsWith(key) && +h.time.slice(11, 13) === hh);
+  if (!cur) return;
+  const kind = wxKind(cur);
+  // 밤 판정: 오늘 일출·일몰이 있으면 그걸, 없으면 19~6시
+  const d = data.daily ? data.daily[key] : null;
+  let night;
+  if (d && d.sunrise && d.sunset) {
+    const mins = t => +t.slice(11, 13) * 60 + +t.slice(14, 16);
+    const nm = hh * 60 + now.getMinutes();
+    night = nm < mins(d.sunrise) || nm >= mins(d.sunset);
+  } else night = hh >= 19 || hh < 6;
+  const nightClear = night && (kind === "clear" || kind === "partly");
+  const state = nightClear ? "night-" + kind : kind;
+  const el = $("brand");
+  if (!el || el.dataset.wx === state) return; // 같은 날씨면 다시 그리지 않음
+  el.dataset.wx = state;
+  el.innerHTML = nightClear ? moonIcon(kind === "partly") : wxIcon(kind);
+  el.style.background = BRAND_BG[nightClear ? "night" : kind] || BRAND_BG.clear;
+  el.title = "지금 날씨: " + WX_LABEL[kind] + (night ? " (밤)" : "");
+}
 function inGoyang() {
   // 기상청 데이터는 고양시 삼송동 기준이라 고양시 권역에서만 쓴다.
   // 이름에 고양시가 있으면 권역, 서울·파주 등 다른 시 이름이면 제외,
@@ -829,6 +875,7 @@ function sunChip() {
 }
 function render() {
   if (!data) return;
+  renderBrand(); // 탭과 무관하게 지금 날씨 기준
   $("locName").textContent = loc.name;
   $("updated").textContent = fmtTime(data.fetchedAt) + " 조회";
   document.querySelectorAll("#presets button").forEach(b =>
