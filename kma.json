@@ -1,95 +1,15 @@
 {
   "region": "고양시 삼송동",
   "dongCode": "4128157600",
-  "fetchedAt": "2026-12-31T12:01:30+09:00",
+  "fetchedAt": "2026-12-31T19:37:54+09:00",
   "source": "기상청 날씨누리 동네예보",
   "days": {
     "2026-12-31": {
       "hours": [
         {
-          "hour": 13,
-          "pty": 3,
-          "pop": 60.0,
-          "pcpMin": 0.0,
-          "pcpMax": 1.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "눈"
-        },
-        {
-          "hour": 14,
-          "pty": 2,
-          "pop": 60.0,
-          "pcpMin": 0.0,
-          "pcpMax": 1.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "비/눈"
-        },
-        {
-          "hour": 15,
-          "pty": 2,
-          "pop": 60.0,
-          "pcpMin": 0.0,
-          "pcpMax": 1.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "비/눈"
-        },
-        {
-          "hour": 16,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
-          "hour": 17,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
-          "hour": 18,
-          "pty": 3,
-          "pop": 60.0,
-          "pcpMin": 0.0,
-          "pcpMax": 1.0,
-          "snoMin": 0.0,
-          "snoMax": 0.5,
-          "weather": "보통눈"
-        },
-        {
-          "hour": 19,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
-          "hour": 20,
-          "pty": 0,
-          "pop": 30.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "흐림"
-        },
-        {
           "hour": 21,
           "pty": 0,
-          "pop": 20.0,
+          "pop": 30.0,
           "pcpMin": 0.0,
           "pcpMax": 0.0,
           "snoMin": 0.0,
@@ -99,12 +19,12 @@
         {
           "hour": 22,
           "pty": 0,
-          "pop": 0.0,
+          "pop": 20.0,
           "pcpMin": 0.0,
           "pcpMax": 0.0,
           "snoMin": 0.0,
           "snoMax": 0.0,
-          "weather": "맑음"
+          "weather": "구름 많음"
         },
         {
           "hour": 23,
@@ -377,26 +297,36 @@
         {
           "hour": 1,
           "pty": 0,
-          "pop": 0.0,
+          "pop": 20.0,
           "pcpMin": 0.0,
           "pcpMax": 0.0,
           "snoMin": 0.0,
           "snoMax": 0.0,
-          "weather": "맑음"
+          "weather": "구름 많음"
         },
         {
           "hour": 2,
           "pty": 0,
-          "pop": 20.0,
+          "pop": 30.0,
           "pcpMin": 0.0,
           "pcpMax": 0.0,
           "snoMin": 0.0,
           "snoMax": 0.0,
-          "weather": "구름 많음"
+          "weather": "흐림"
         },
         {
           "hour": 3,
           "pty": 0,
+          "pop": 30.0,
+          "pcpMin": 0.0,
+          "pcpMax": 0.0,
+          "snoMin": 0.0,
+          "snoMax": 0.0,
+          "weather": "흐림"
+        },
+        {
+          "hour": 4,
+          "pty": 0,
           "pop": 20.0,
           "pcpMin": 0.0,
           "pcpMax": 0.0,
@@ -405,44 +335,34 @@
           "weather": "구름 많음"
         },
         {
-          "hour": 4,
-          "pty": 0,
-          "pop": 0.0,
-          "pcpMin": 0.0,
-          "pcpMax": 0.0,
-          "snoMin": 0.0,
-          "snoMax": 0.0,
-          "weather": "맑음"
-        },
-        {
           "hour": 5,
           "pty": 0,
-          "pop": 0.0,
+          "pop": 20.0,
           "pcpMin": 0.0,
           "pcpMax": 0.0,
           "snoMin": 0.0,
           "snoMax": 0.0,
-          "weather": "맑음"
+          "weather": "구름 많음"
         },
         {
           "hour": 6,
           "pty": 0,
-          "pop": 0.0,
+          "pop": 20.0,
           "pcpMin": 0.0,
           "pcpMax": 0.0,
           "snoMin": 0.0,
           "snoMax": 0.0,
-          "weather": "맑음"
+          "weather": "구름 많음"
         },
         {
           "hour": 7,
           "pty": 0,
-          "pop": 0.0,
+          "pop": 20.0,
           "pcpMin": 0.0,
           "pcpMax": 0.0,
           "snoMin": 0.0,
           "snoMax": 0.0,
-          "weather": "맑음"
+          "weather": "구름 많음"
         },
         {
           "hour": 8,
